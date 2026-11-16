@@ -65,10 +65,17 @@
             $('.btn-close').off('click').on('click',e=>{
                 e.preventDefault();
                 let form = e.target.dataset.form;
-                console.log(form);
+
                 $(`#${form}`).hide();
             });
         }
+        
+//se incrementa su z-index automáticamente, trayéndola al frente y enviando la otra hacia atrás.
+        let zIndex = 10; 
+$(document).on('mousedown', '.position-absolute', function() {
+    $(this).css('z-index', ++zIndex);
+});
+
     </script>
 </body>
 

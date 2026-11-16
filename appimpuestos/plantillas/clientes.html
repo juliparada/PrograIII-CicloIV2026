@@ -4,7 +4,8 @@
             <div class="d-flex">
                 Admin de Clientes
                 <div class="ms-auto">
-                    <button data-form="clientes" type="button" class="btn-close btn-close-white" aria-label="Close"></button>
+                    <button data-form="clientes" type="button" class="btn-close btn-close-white"
+                        aria-label="Close"></button>
                 </div>
             </div>
         </div>
@@ -17,8 +18,8 @@
             </div>
             <div class="row p-1">
                 <div class="col-12 col-md-8">
-                    <input pattern="^[A-Za-záéíóúÁÉÍÓÚñÑ ]{3,}$" required placeholder="Nombre"
-                        name="txtNombreCliente" id="txtNombreCliente" class="form-control" type="text">
+                    <input pattern="^[A-Za-záéíóúÁÉÍÓÚñÑ ]{3,}$" required placeholder="Nombre" name="txtNombreCliente"
+                        id="txtNombreCliente" class="form-control" type="text">
                 </div>
             </div>
             <div class="row p-1">
@@ -35,8 +36,8 @@
             </div>
             <div class="row p-1">
                 <div class="col-12 col-md-8">
-                    <input placeholder="Email" name="txtEmailCliente" id="txtEmailCliente"
-                        class="form-control" type="email">
+                    <input placeholder="Email" name="txtEmailCliente" id="txtEmailCliente" class="form-control"
+                        type="email">
                 </div>
             </div>
             <div class="row p-1">
@@ -57,7 +58,7 @@
 </form>
 <script>
     var accion = 'nuevo',
-        idCliente = '';
+        id = '';
 
     frmCliente.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -68,11 +69,11 @@
         e.preventDefault();
         limpiarFormulario();
     });
-    
-    
+
+
     function modificarCliente(data, event) {
         event.preventDefault();
-        idCliente = data.idCliente;
+        id = data.id;
         accion = "modificar";
 
         txtCodigoCliente.value = data.codigo;
@@ -82,9 +83,10 @@
         txtEmailCliente.value = data.email;
         cboTipoPersona.value = data.tipo;
     }
-    
+
     async function guardarClientes() {
         let datos = {
+            modulo: "cliente",
             codigo: txtCodigoCliente.value,
             nombre: txtNombreCliente.value,
             direccion: txtDireccionCliente.value,
@@ -92,7 +94,7 @@
             email: txtEmailCliente.value,
             tipo: cboTipoPersona.value,
             accion,
-            idCliente
+            id
         };
         let response = await fetch('guardar_cliente/', {
             method: 'POST',
@@ -110,7 +112,7 @@
     }
     function limpiarFormulario() {
         accion = 'nuevo';
-        idCliente = '';
+        id = '';
         txtCodigoCliente.value = '';
         txtNombreCliente.value = '';
         txtDireccionCliente.value = '';
