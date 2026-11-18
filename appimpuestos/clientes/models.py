@@ -8,3 +8,4 @@ class clientes(models.Model):
     telefono = models.CharField(max_length=10)
     email = models.CharField(max_length=100)
     tipo = models.CharField(max_length=10)
+
