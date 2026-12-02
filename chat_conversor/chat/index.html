@@ -217,6 +217,49 @@
       background-color: var(--pal-topo);
       color: var(--pal-arena);
     }
+
+    .modelo-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 576px) {
+      .modelo-selector {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .btn-modelo {
+      background-color: var(--pal-oliva-claro);
+      color: var(--pal-carbon);
+      border: 2px solid var(--pal-topo);
+      border-radius: 0.7rem;
+      padding: 0.55rem 0.75rem;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-modelo small {
+      display: block;
+      font-weight: 500;
+      font-size: 0.72rem;
+      opacity: 0.85;
+    }
+
+    .btn-modelo:hover {
+      background-color: var(--pal-topo);
+      color: var(--pal-arena);
+    }
+
+    .btn-modelo.activo {
+      background-color: var(--pal-pizarra);
+      color: var(--pal-arena);
+      border-color: var(--pal-carbon);
+      box-shadow: 0 4px 12px rgba(53, 57, 60, 0.25);
+    }
   </style>
 </head>
 
@@ -236,23 +279,38 @@
       <div class="card card-conversor">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h3 class="mb-0">Conversor de Grados</h3>
-          <span class="badge-ia">IA · conversor.h5</span>
+          <span class="badge-ia" id="badgeModeloActivo">IA · modelo_celsius.h5</span>
         </div>
         <div class="card-body p-4">
           <form id="frmConversor">
-            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
               <div class="categoria-pill">
-                <span>Temperatura</span>
+                <span>Temperatura · Selecciona el Modelo</span>
               </div>
-              <small style="color: var(--pal-topo); font-weight: 600;" id="lblEstado">Listo</small>
+              <small style="color: var(--pal-topo); font-weight: 600;" id="lblEstado">Listo para convertir</small>
+            </div>
+
+            <div class="modelo-selector mb-3" role="group" aria-label="Selector de modelo de temperatura">
+              <button type="button" class="btn-modelo activo" data-modelo="celsius">
+                Modelo Celsius
+                <small>°C → °F / K</small>
+              </button>
+              <button type="button" class="btn-modelo" data-modelo="fahrenheit">
+                Modelo Fahrenheit
+                <small>°F → °C / K</small>
+              </button>
+              <button type="button" class="btn-modelo" data-modelo="kelvin">
+                Modelo Kelvin
+                <small>K → °C / °F</small>
+              </button>
             </div>
 
             <div class="row g-3 align-items-center mb-3">
               <div class="col-12 col-md-5">
                 <div class="unidad-box">
-                  <div class="unidad-label">De</div>
+                  <div class="unidad-label" id="lblEntradaModelo">Entrada · Modelo Celsius</div>
                   <input type="number" step="any" class="form-control input-temp mb-2" id="txtValorOrigen" value="1" required>
-                  <select class="form-select select-unidad" id="cboUnidadOrigen" aria-label="Unidad de origen">
+                  <select class="form-select select-unidad" id="cboUnidadOrigen" aria-label="Modelo de origen">
                     <option value="celsius" selected>Celsius (°C)</option>
                     <option value="fahrenheit">Fahrenheit (°F)</option>
                     <option value="kelvin">Kelvin (K)</option>
@@ -268,10 +326,9 @@
 
               <div class="col-12 col-md-5">
                 <div class="unidad-box">
-                  <div class="unidad-label">A</div>
+                  <div class="unidad-label">Convertir a</div>
                   <input type="number" step="any" class="form-control input-temp mb-2" id="txtValorDestino" placeholder="0" readonly>
                   <select class="form-select select-unidad" id="cboUnidadDestino" aria-label="Unidad de destino">
-                    <option value="celsius">Celsius (°C)</option>
                     <option value="fahrenheit" selected>Fahrenheit (°F)</option>
                     <option value="kelvin">Kelvin (K)</option>
                   </select>
@@ -282,18 +339,18 @@
             <div class="panel-equivalencia mb-3" id="panelEquivalencia">
               <div class="fw-bold fs-5" id="lblResumenPrincipal">Presiona Convertir para calcular</div>
               <div class="small" style="color: var(--pal-pizarra);" id="lblTresEscalas">
-                Modelo neuronal conversor.h5 listo
+                Modelo activo: modelo_celsius.h5
               </div>
             </div>
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <button type="submit" id="btnConvertir" class="btn btn-carmesi">Convertir</button>
-              <div class="d-flex flex-wrap gap-2 align-items-center">
+              <div class="d-flex flex-wrap gap-2 align-items-center" id="contenedorPresets">
                 <span class="small fw-semibold" style="color: var(--pal-topo);">Pruebas rápidas:</span>
-                <button type="button" class="btn-preset" data-valor="0" data-unidad="celsius">0 °C</button>
-                <button type="button" class="btn-preset" data-valor="1" data-unidad="celsius">1 °C</button>
-                <button type="button" class="btn-preset" data-valor="37" data-unidad="celsius">37 °C</button>
-                <button type="button" class="btn-preset" data-valor="100" data-unidad="celsius">100 °C</button>
+                <button type="button" class="btn-preset" data-valor="0">0 °C</button>
+                <button type="button" class="btn-preset" data-valor="1">1 °C</button>
+                <button type="button" class="btn-preset" data-valor="37">37 °C</button>
+                <button type="button" class="btn-preset" data-valor="100">100 °C</button>
               </div>
             </div>
 
@@ -324,6 +381,10 @@
       const lblTresEscalas = document.getElementById("lblTresEscalas");
       const lblEstado = document.getElementById("lblEstado");
       const panelEquivalencia = document.getElementById("panelEquivalencia");
+      const badgeModeloActivo = document.getElementById("badgeModeloActivo");
+      const lblEntradaModelo = document.getElementById("lblEntradaModelo");
+      const botonesModelo = document.querySelectorAll(".btn-modelo");
+      const botonesPreset = document.querySelectorAll(".btn-preset");
 
       const apiUrl = window.location.protocol.startsWith("http") && window.location.port === "3000"
         ? "/"
@@ -333,6 +394,36 @@
         celsius: "°C",
         fahrenheit: "°F",
         kelvin: "K"
+      };
+
+      const configModelos = {
+        celsius: {
+          nombre: "Modelo Celsius",
+          archivo: "modelo_celsius.h5",
+          opciones: [
+            { value: "fahrenheit", label: "Fahrenheit (°F)" },
+            { value: "kelvin", label: "Kelvin (K)" }
+          ],
+          presets: [0, 1, 37, 100]
+        },
+        fahrenheit: {
+          nombre: "Modelo Fahrenheit",
+          archivo: "modelo_fahrenheit.h5",
+          opciones: [
+            { value: "celsius", label: "Celsius (°C)" },
+            { value: "kelvin", label: "Kelvin (K)" }
+          ],
+          presets: [32, 33.8, 98.6, 212]
+        },
+        kelvin: {
+          nombre: "Modelo Kelvin",
+          archivo: "modelo_kelvin.h5",
+          opciones: [
+            { value: "celsius", label: "Celsius (°C)" },
+            { value: "fahrenheit", label: "Fahrenheit (°F)" }
+          ],
+          presets: [273.15, 274.15, 310.15, 373.15]
+        }
       };
 
       let solicitudId = 0;
@@ -348,10 +439,38 @@
       }
 
       function marcarPendiente() {
+        const modelo = cboUnidadOrigen.value;
+        const info = configModelos[modelo];
         txtValorDestino.value = "";
         lblResumenPrincipal.textContent = "Presiona Convertir para calcular";
-        lblTresEscalas.textContent = "Modelo neuronal conversor.h5 listo";
+        lblTresEscalas.textContent = `Modelo activo: ${info.nombre} (${info.archivo})`;
         lblEstado.textContent = "Listo para convertir";
+      }
+
+      function seleccionarModelo(modelo, destinoPreferido = null) {
+        const info = configModelos[modelo];
+        cboUnidadOrigen.value = modelo;
+
+        botonesModelo.forEach(btn => {
+          btn.classList.toggle("activo", btn.dataset.modelo === modelo);
+        });
+
+        badgeModeloActivo.textContent = `IA · ${info.archivo}`;
+        lblEntradaModelo.textContent = `Entrada · ${info.nombre}`;
+
+        const destinoActual = destinoPreferido || cboUnidadDestino.value;
+        cboUnidadDestino.innerHTML = info.opciones
+          .map(op => `<option value="${op.value}">${op.label}</option>`)
+          .join("");
+
+        const existe = info.opciones.some(op => op.value === destinoActual);
+        cboUnidadDestino.value = existe ? destinoActual : info.opciones[0].value;
+
+        botonesPreset.forEach((btn, idx) => {
+          const val = info.presets[idx];
+          btn.dataset.valor = val;
+          btn.textContent = `${val} ${simbolos[modelo]}`;
+        });
       }
 
       async function ejecutarConversion() {
@@ -360,7 +479,7 @@
         const texto = txtValorOrigen.value.trim();
 
         if (texto === "") {
-          alertify.error("Ingresa un valor en el campo De.");
+          alertify.error("Ingresa un valor en el campo de entrada.");
           txtValorOrigen.focus();
           return;
         }
@@ -373,7 +492,7 @@
         }
 
         const idActual = ++solicitudId;
-        lblEstado.textContent = "Calculando con IA...";
+        lblEstado.textContent = `Calculando con ${configModelos[origen].nombre}...`;
         btnConvertir.disabled = true;
 
         try {
@@ -382,7 +501,7 @@
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ valor, origen, destino })
+            body: JSON.stringify({ valor, modelo: origen, origen, destino })
           });
 
           const resp = await respuesta.json();
@@ -397,8 +516,8 @@
           lblResumenPrincipal.textContent =
             `${formatear(valor)} ${simbolos[origen]} = ${resultadoFormateado} ${simbolos[destino]}`;
           lblTresEscalas.textContent =
-            `Celsius: ${formatear(resp.celsius)} °C · Fahrenheit: ${formatear(resp.fahrenheit)} °F · Kelvin: ${formatear(resp.kelvin)} K`;
-          lblEstado.textContent = "Convertido con IA";
+            `${resp.modelo_usado} (${resp.archivo_modelo}) · °C: ${formatear(resp.celsius)} | °F: ${formatear(resp.fahrenheit)} | K: ${formatear(resp.kelvin)}`;
+          lblEstado.textContent = `Convertido con ${resp.archivo_modelo}`;
           animarResultado();
         } catch (error) {
           if (idActual !== solicitudId) return;
@@ -417,18 +536,32 @@
       });
 
       txtValorOrigen.addEventListener("input", marcarPendiente);
-      cboUnidadOrigen.addEventListener("change", marcarPendiente);
+      
       cboUnidadDestino.addEventListener("change", marcarPendiente);
+
+      cboUnidadOrigen.addEventListener("change", () => {
+        seleccionarModelo(cboUnidadOrigen.value);
+        marcarPendiente();
+      });
+
+      botonesModelo.forEach(btn => {
+        btn.addEventListener("click", () => {
+          seleccionarModelo(btn.dataset.modelo);
+          marcarPendiente();
+        });
+      });
 
       btnIntercambiar.addEventListener("click", () => {
         btnIntercambiar.classList.toggle("rotado");
-        const unidadTemp = cboUnidadOrigen.value;
-        cboUnidadOrigen.value = cboUnidadDestino.value;
-        cboUnidadDestino.value = unidadTemp;
+        const origenAnterior = cboUnidadOrigen.value;
+        const destinoAnterior = cboUnidadDestino.value;
 
         if (txtValorDestino.value.trim() !== "") {
           txtValorOrigen.value = txtValorDestino.value;
         }
+
+        seleccionarModelo(destinoAnterior, origenAnterior);
+
         if (txtValorOrigen.value.trim() !== "") {
           ejecutarConversion();
         } else {
@@ -436,16 +569,15 @@
         }
       });
 
-      document.querySelectorAll(".btn-preset").forEach(btn => {
+      botonesPreset.forEach(btn => {
         btn.addEventListener("click", () => {
           txtValorOrigen.value = btn.dataset.valor;
-          cboUnidadOrigen.value = btn.dataset.unidad;
-          if (cboUnidadDestino.value === cboUnidadOrigen.value) {
-            cboUnidadDestino.value = "fahrenheit";
-          }
           ejecutarConversion();
         });
       });
+
+      seleccionarModelo("celsius", "fahrenheit");
+      marcarPendiente();
     });
   </script>
 </body>

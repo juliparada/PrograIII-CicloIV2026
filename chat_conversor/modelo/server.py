@@ -8,7 +8,14 @@ import numpy as np
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHAT_DIR = os.path.join(BASE_DIR, "chat")
-MODEL_PATH = os.path.join(BASE_DIR, "modelo", "conversor.h5")
+MODELO_DIR = os.path.join(BASE_DIR, "modelo")
+
+MODELO_ARCHIVOS = {
+    "celsius": ("modelo_celsius.h5", "Modelo Celsius", ("fahrenheit", "kelvin")),
+    "fahrenheit": ("modelo_fahrenheit.h5", "Modelo Fahrenheit", ("celsius", "kelvin")),
+    "kelvin": ("modelo_kelvin.h5", "Modelo Kelvin", ("celsius", "fahrenheit")),
+}
+UNIDADES_VALIDAS = tuple(MODELO_ARCHIVOS.keys())
 
 
 # Subclase de Dense que ignora quantization_config al cargar modelos .h5
@@ -18,55 +25,33 @@ class PatchedDense(tf.keras.layers.Dense):
         super().__init__(*args, **kwargs)
 
 
-model = tf.keras.models.load_model(
-    MODEL_PATH,
-    custom_objects={'Dense': PatchedDense},
-    compile=False
-)
-UNIDADES_VALIDAS = ("celsius", "fahrenheit", "kelvin")
-
-
-def obtener_parametros_modelo():
-    try:
-        pesos = model.layers[0].get_weights()
-        if len(pesos) == 2:
-            w = float(pesos[0][0][0])
-            b = float(pesos[1][0])
-            if w != 0:
-                return w, b
-    except Exception:
-        pass
-    return 1.8, 32.0
-
-
-MODEL_W, MODEL_B = obtener_parametros_modelo()
-
-
-def predecir_fahrenheit(celsius):
-    prediccion = model.predict(np.array([[celsius]], dtype=np.float32), verbose=0)
-    return float(prediccion[0][0])
+MODELOS = {
+    unidad: tf.keras.models.load_model(
+        os.path.join(MODELO_DIR, archivo),
+        custom_objects={'Dense': PatchedDense},
+        compile=False
+    )
+    for unidad, (archivo, _, _) in MODELO_ARCHIVOS.items()
+}
 
 
 def convertir_temperatura(valor, origen, destino):
-    if origen == "celsius":
-        c = valor
-    elif origen == "fahrenheit":
-        c = (valor - MODEL_B) / MODEL_W
-    else:
-        c = valor - 273.15
+    archivo, nombre_modelo, salidas = MODELO_ARCHIVOS[origen]
+    modelo = MODELOS[origen]
+    prediccion = modelo.predict(np.array([[valor]], dtype=np.float32), verbose=0)[0]
 
-    celsius_val = valor if origen == "celsius" else c
-    fahrenheit_val = valor if origen == "fahrenheit" else predecir_fahrenheit(c)
-    kelvin_val = valor if origen == "kelvin" else (c + 273.15)
-
-    mapa = {
-        "celsius": round(celsius_val, 4),
-        "fahrenheit": round(fahrenheit_val, 4),
-        "kelvin": round(kelvin_val, 4),
+    valores = {
+        origen: valor,
+        salidas[0]: float(prediccion[0]),
+        salidas[1]: float(prediccion[1]),
     }
+    mapa = {k: round(v, 4) for k, v in valores.items()}
+
     return {
         "resultado": mapa[destino],
         "grados": mapa[destino],
+        "modelo_usado": nombre_modelo,
+        "archivo_modelo": archivo,
         "origen": origen,
         "destino": destino,
         "celsius": mapa["celsius"],
@@ -131,8 +116,8 @@ class miServidor(SimpleHTTPRequestHandler):
 
         if 'valor' in datos:
             raw_valor = datos['valor']
-            origen = str(datos.get('origen', 'celsius')).lower()
-            destino = str(datos.get('destino', 'fahrenheit')).lower()
+            origen = str(datos.get('modelo') or datos.get('origen') or 'celsius').lower()
+            destino = str(datos.get('destino') or 'fahrenheit').lower()
         elif 'celsius' in datos:
             raw_valor = datos['celsius']
             origen = 'celsius'
