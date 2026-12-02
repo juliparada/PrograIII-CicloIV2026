@@ -23,6 +23,58 @@ model = tf.keras.models.load_model(
     custom_objects={'Dense': PatchedDense},
     compile=False
 )
+UNIDADES_VALIDAS = ("celsius", "fahrenheit", "kelvin")
+
+
+def obtener_parametros_modelo():
+    try:
+        pesos = model.layers[0].get_weights()
+        if len(pesos) == 2:
+            w = float(pesos[0][0][0])
+            b = float(pesos[1][0])
+            if w != 0:
+                return w, b
+    except Exception:
+        pass
+    return 1.8, 32.0
+
+
+MODEL_W, MODEL_B = obtener_parametros_modelo()
+
+
+def predecir_fahrenheit(celsius):
+    prediccion = model.predict(np.array([[celsius]], dtype=np.float32), verbose=0)
+    return float(prediccion[0][0])
+
+
+def convertir_temperatura(valor, origen, destino):
+    if origen == "celsius":
+        c = valor
+    elif origen == "fahrenheit":
+        c = (valor - MODEL_B) / MODEL_W
+    else:
+        c = valor - 273.15
+
+    celsius_val = valor if origen == "celsius" else c
+    fahrenheit_val = valor if origen == "fahrenheit" else predecir_fahrenheit(c)
+    kelvin_val = valor if origen == "kelvin" else (c + 273.15)
+
+    mapa = {
+        "celsius": round(celsius_val, 4),
+        "fahrenheit": round(fahrenheit_val, 4),
+        "kelvin": round(kelvin_val, 4),
+    }
+    return {
+        "resultado": mapa[destino],
+        "grados": mapa[destino],
+        "origen": origen,
+        "destino": destino,
+        "celsius": mapa["celsius"],
+        "fahrenheit": mapa["fahrenheit"],
+        "kelvin": mapa["kelvin"],
+    }
+
+
 port = 3000
 
 
@@ -73,23 +125,38 @@ class miServidor(SimpleHTTPRequestHandler):
             self._send_json(400, {"error": "JSON inválido."})
             return
 
-        if not isinstance(datos, dict) or 'celsius' not in datos:
-            self._send_json(400, {"error": "Se requiere el campo 'celsius'."})
+        if not isinstance(datos, dict):
+            self._send_json(400, {"error": "Se esperaba un objeto JSON."})
+            return
+
+        if 'valor' in datos:
+            raw_valor = datos['valor']
+            origen = str(datos.get('origen', 'celsius')).lower()
+            destino = str(datos.get('destino', 'fahrenheit')).lower()
+        elif 'celsius' in datos:
+            raw_valor = datos['celsius']
+            origen = 'celsius'
+            destino = str(datos.get('destino', 'fahrenheit')).lower()
+        else:
+            self._send_json(400, {"error": "Se requiere el campo 'valor' o 'celsius'."})
+            return
+
+        if origen not in UNIDADES_VALIDAS or destino not in UNIDADES_VALIDAS:
+            self._send_json(400, {"error": "Unidad inválida. Usa celsius, fahrenheit o kelvin."})
             return
 
         try:
-            c = float(datos['celsius'])
+            valor = float(raw_valor)
         except (TypeError, ValueError):
-            self._send_json(400, {"error": "El valor de 'celsius' debe ser numérico."})
+            self._send_json(400, {"error": "El valor ingresado debe ser numérico."})
             return
 
-        if not math.isfinite(c):
-            self._send_json(400, {"error": "El valor de 'celsius' debe ser finito."})
+        if not math.isfinite(valor):
+            self._send_json(400, {"error": "El valor ingresado debe ser finito."})
             return
 
-        prediccion = model.predict(np.array([[c]], dtype=np.float32), verbose=0)
-        grados = round(float(prediccion[0][0]), 4)
-        self._send_json(200, {"grados": grados})
+        respuesta = convertir_temperatura(valor, origen, destino)
+        self._send_json(200, respuesta)
 
 
 if __name__ == "__main__":

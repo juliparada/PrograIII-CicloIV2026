@@ -4,19 +4,226 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conversor de Grados - Python</title>
+  <title>Conversor de Temperatura - Python</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <!-- CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/alertify.min.css" />
   <!-- Bootstrap theme -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/css/themes/bootstrap.min.css" />
+  <style>
+    :root {
+      --pal-arena: #EFE6AD;
+      --pal-oliva-claro: #C5BD8F;
+      --pal-topo: #69675A;
+      --pal-pizarra: #48494D;
+      --pal-carbon: #35393C;
+    }
+
+    body {
+      background-color: var(--pal-carbon);
+      color: var(--pal-arena);
+      min-height: 100vh;
+    }
+
+    .navbar-sistema {
+      background-color: var(--pal-pizarra) !important;
+      border-bottom: 3px solid var(--pal-oliva-claro);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .navbar-sistema .container-fluid {
+      justify-content: center;
+    }
+
+    .navbar-sistema .navbar-collapse {
+      flex-grow: 0;
+    }
+
+    .navbar-sistema .navbar-brand {
+      color: var(--pal-arena);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    #conversor_grados {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .card-conversor {
+      background-color: var(--pal-arena);
+      color: var(--pal-carbon);
+      border: 2px solid var(--pal-oliva-claro);
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-conversor .card-header {
+      background-color: var(--pal-pizarra);
+      color: var(--pal-arena);
+      border-bottom: 3px solid var(--pal-topo);
+      padding: 1rem 1.4rem;
+    }
+
+    .badge-ia {
+      background-color: var(--pal-arena);
+      color: var(--pal-carbon);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.4em 0.75em;
+      border-radius: 999px;
+    }
+
+    .categoria-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background-color: var(--pal-oliva-claro);
+      color: var(--pal-carbon);
+      border: 1px solid var(--pal-topo);
+      border-radius: 0.6rem;
+      padding: 0.35rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .unidad-box {
+      background-color: #ffffff;
+      border: 2px solid var(--pal-topo);
+      border-radius: 0.85rem;
+      padding: 0.75rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .unidad-box:focus-within {
+      border-color: var(--pal-carbon);
+      box-shadow: 0 0 0 0.2rem rgba(105, 103, 90, 0.25);
+    }
+
+    .unidad-label {
+      color: var(--pal-topo);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .input-temp {
+      background-color: transparent !important;
+      color: var(--pal-carbon) !important;
+      border: none !important;
+      box-shadow: none !important;
+      font-size: 2rem;
+      font-weight: 700;
+      padding: 0.25rem 0.35rem;
+      text-align: center;
+    }
+
+    .input-temp:focus {
+      outline: none;
+    }
+
+    .select-unidad {
+      background-color: var(--pal-oliva-claro) !important;
+      color: var(--pal-carbon) !important;
+      border: 1.5px solid var(--pal-topo) !important;
+      font-weight: 600;
+      border-radius: 0.55rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .select-unidad:focus {
+      border-color: var(--pal-carbon) !important;
+      box-shadow: 0 0 0 0.2rem rgba(105, 103, 90, 0.25) !important;
+    }
+
+    .btn-swap {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background-color: var(--pal-pizarra);
+      color: var(--pal-arena);
+      border: 2px solid var(--pal-carbon);
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s ease, background-color 0.2s ease;
+    }
+
+    .btn-swap:hover {
+      background-color: var(--pal-topo);
+      color: var(--pal-arena);
+    }
+
+    .btn-swap.rotado {
+      transform: rotate(180deg);
+    }
+
+    .panel-equivalencia {
+      background-color: var(--pal-oliva-claro);
+      color: var(--pal-carbon);
+      border-left: 5px solid var(--pal-pizarra);
+      border-radius: 0.6rem;
+      padding: 0.8rem 1rem;
+    }
+
+    .panel-equivalencia.actualizado {
+      animation: pulsoResultado 0.35s ease;
+    }
+
+    @keyframes pulsoResultado {
+      0% { transform: scale(0.99); }
+      50% { transform: scale(1.015); }
+      100% { transform: scale(1); }
+    }
+
+    .btn-carmesi {
+      background-color: var(--pal-carbon);
+      color: var(--pal-arena);
+      border: none;
+      font-weight: 700;
+      padding: 0.6rem 1.4rem;
+      border-radius: 0.6rem;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-carmesi:hover,
+    .btn-carmesi:focus {
+      background-color: var(--pal-topo);
+      color: var(--pal-arena);
+      transform: translateY(-1px);
+    }
+
+    .btn-preset {
+      background-color: transparent;
+      color: var(--pal-carbon);
+      border: 1.5px solid var(--pal-topo);
+      font-size: 0.82rem;
+      font-weight: 600;
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-preset:hover {
+      background-color: var(--pal-topo);
+      color: var(--pal-arena);
+    }
+  </style>
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+  <nav class="navbar navbar-expand-lg navbar-sistema">
     <div class="container-fluid">
-      <a class="navbar-brand" href="#">::.. SISTEMA ACADEMICO ..::</a>
+      <a class="navbar-brand mx-auto" href="#">::.. CONVERSOR ..::</a>
       <div class="collapse navbar-collapse" id="mnxAcademica">
         <div class="navbar-nav">
 
@@ -25,21 +232,71 @@
     </div>
   </nav>
   <div class="container mt-4">
-    <div id="conversor_grados" style="max-width: 420px;">
-      <div class="card">
-        <div class="card-header">
+    <div id="conversor_grados">
+      <div class="card card-conversor">
+        <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h3 class="mb-0">Conversor de Grados</h3>
+          <span class="badge-ia">IA · conversor.h5</span>
         </div>
-        <div class="card-body">
+        <div class="card-body p-4">
           <form id="frmConversor">
-            <div class="mb-3">
-              <label for="txtGradosCelsius" class="form-label">Celsius</label>
-              <input type="number" step="any" class="form-control" id="txtGradosCelsius" placeholder="Ej. 25.5" required>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+              <div class="categoria-pill">
+                <span>Temperatura</span>
+              </div>
+              <small style="color: var(--pal-topo); font-weight: 600;" id="lblEstado">Listo</small>
             </div>
-            <div class="mb-3">
-              <h3><span id="lblGradosFahrenheit" class="badge text-bg-light">Fahrenheit: 0</span></h3>
+
+            <div class="row g-3 align-items-center mb-3">
+              <div class="col-12 col-md-5">
+                <div class="unidad-box">
+                  <div class="unidad-label">De</div>
+                  <input type="number" step="any" class="form-control input-temp mb-2" id="txtValorOrigen" value="1" required>
+                  <select class="form-select select-unidad" id="cboUnidadOrigen" aria-label="Unidad de origen">
+                    <option value="celsius" selected>Celsius (°C)</option>
+                    <option value="fahrenheit">Fahrenheit (°F)</option>
+                    <option value="kelvin">Kelvin (K)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-2 text-center">
+                <button type="button" class="btn-swap" id="btnIntercambiar" title="Intercambiar unidades" aria-label="Intercambiar unidades">
+                  ⇄
+                </button>
+              </div>
+
+              <div class="col-12 col-md-5">
+                <div class="unidad-box">
+                  <div class="unidad-label">A</div>
+                  <input type="number" step="any" class="form-control input-temp mb-2" id="txtValorDestino" placeholder="0" readonly>
+                  <select class="form-select select-unidad" id="cboUnidadDestino" aria-label="Unidad de destino">
+                    <option value="celsius">Celsius (°C)</option>
+                    <option value="fahrenheit" selected>Fahrenheit (°F)</option>
+                    <option value="kelvin">Kelvin (K)</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <button type="submit" id="btnConvertir" class="btn btn-primary">Convertir</button>
+
+            <div class="panel-equivalencia mb-3" id="panelEquivalencia">
+              <div class="fw-bold fs-5" id="lblResumenPrincipal">Presiona Convertir para calcular</div>
+              <div class="small" style="color: var(--pal-pizarra);" id="lblTresEscalas">
+                Modelo neuronal conversor.h5 listo
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <button type="submit" id="btnConvertir" class="btn btn-carmesi">Convertir</button>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small fw-semibold" style="color: var(--pal-topo);">Pruebas rápidas:</span>
+                <button type="button" class="btn-preset" data-valor="0" data-unidad="celsius">0 °C</button>
+                <button type="button" class="btn-preset" data-valor="1" data-unidad="celsius">1 °C</button>
+                <button type="button" class="btn-preset" data-valor="37" data-unidad="celsius">37 °C</button>
+                <button type="button" class="btn-preset" data-valor="100" data-unidad="celsius">100 °C</button>
+              </div>
+            </div>
+
           </form>
         </div>
       </div>
@@ -57,40 +314,137 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const frmConversor = document.getElementById("frmConversor");
-      const txtGradosCelsius = document.getElementById("txtGradosCelsius");
-      const lblGradosFahrenheit = document.getElementById("lblGradosFahrenheit");
+      const txtValorOrigen = document.getElementById("txtValorOrigen");
+      const txtValorDestino = document.getElementById("txtValorDestino");
+      const cboUnidadOrigen = document.getElementById("cboUnidadOrigen");
+      const cboUnidadDestino = document.getElementById("cboUnidadDestino");
+      const btnIntercambiar = document.getElementById("btnIntercambiar");
       const btnConvertir = document.getElementById("btnConvertir");
+      const lblResumenPrincipal = document.getElementById("lblResumenPrincipal");
+      const lblTresEscalas = document.getElementById("lblTresEscalas");
+      const lblEstado = document.getElementById("lblEstado");
+      const panelEquivalencia = document.getElementById("panelEquivalencia");
+
       const apiUrl = window.location.protocol.startsWith("http") && window.location.port === "3000"
         ? "/"
         : "http://localhost:3000";
 
-      frmConversor.addEventListener("submit", async e => {
-        e.preventDefault();
-        const celsius = parseFloat(txtGradosCelsius.value);
-        if (!Number.isFinite(celsius)) {
-          alertify.error("Ingresa un valor numérico válido en Celsius.");
+      const simbolos = {
+        celsius: "°C",
+        fahrenheit: "°F",
+        kelvin: "K"
+      };
+
+      let solicitudId = 0;
+
+      function formatear(num) {
+        return Number.isFinite(num) ? parseFloat(num.toFixed(4)).toString() : "";
+      }
+
+      function animarResultado() {
+        panelEquivalencia.classList.remove("actualizado");
+        void panelEquivalencia.offsetWidth;
+        panelEquivalencia.classList.add("actualizado");
+      }
+
+      function marcarPendiente() {
+        txtValorDestino.value = "";
+        lblResumenPrincipal.textContent = "Presiona Convertir para calcular";
+        lblTresEscalas.textContent = "Modelo neuronal conversor.h5 listo";
+        lblEstado.textContent = "Listo para convertir";
+      }
+
+      async function ejecutarConversion() {
+        const origen = cboUnidadOrigen.value;
+        const destino = cboUnidadDestino.value;
+        const texto = txtValorOrigen.value.trim();
+
+        if (texto === "") {
+          alertify.error("Ingresa un valor en el campo De.");
+          txtValorOrigen.focus();
           return;
         }
 
+        const valor = parseFloat(texto);
+        if (!Number.isFinite(valor)) {
+          alertify.error("Ingresa un valor numérico válido.");
+          txtValorOrigen.focus();
+          return;
+        }
+
+        const idActual = ++solicitudId;
+        lblEstado.textContent = "Calculando con IA...";
         btnConvertir.disabled = true;
+
         try {
           const respuesta = await fetch(apiUrl, {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
             },
-            body: JSON.stringify({ celsius })
+            body: JSON.stringify({ valor, origen, destino })
           });
+
           const resp = await respuesta.json();
+          if (idActual !== solicitudId) return;
+
           if (!respuesta.ok) {
             throw new Error(resp.error || `Error HTTP ${respuesta.status}`);
           }
-          lblGradosFahrenheit.textContent = `Fahrenheit: ${resp.grados}`;
+
+          const resultadoFormateado = formatear(resp.resultado);
+          txtValorDestino.value = resultadoFormateado;
+          lblResumenPrincipal.textContent =
+            `${formatear(valor)} ${simbolos[origen]} = ${resultadoFormateado} ${simbolos[destino]}`;
+          lblTresEscalas.textContent =
+            `Celsius: ${formatear(resp.celsius)} °C · Fahrenheit: ${formatear(resp.fahrenheit)} °F · Kelvin: ${formatear(resp.kelvin)} K`;
+          lblEstado.textContent = "Convertido con IA";
+          animarResultado();
         } catch (error) {
+          if (idActual !== solicitudId) return;
+          lblEstado.textContent = "Error de conexión";
           alertify.error(error.message || "No se pudo conectar con el servidor en http://localhost:3000");
         } finally {
-          btnConvertir.disabled = false;
+          if (idActual === solicitudId) {
+            btnConvertir.disabled = false;
+          }
         }
+      }
+
+      frmConversor.addEventListener("submit", e => {
+        e.preventDefault();
+        ejecutarConversion();
+      });
+
+      txtValorOrigen.addEventListener("input", marcarPendiente);
+      cboUnidadOrigen.addEventListener("change", marcarPendiente);
+      cboUnidadDestino.addEventListener("change", marcarPendiente);
+
+      btnIntercambiar.addEventListener("click", () => {
+        btnIntercambiar.classList.toggle("rotado");
+        const unidadTemp = cboUnidadOrigen.value;
+        cboUnidadOrigen.value = cboUnidadDestino.value;
+        cboUnidadDestino.value = unidadTemp;
+
+        if (txtValorDestino.value.trim() !== "") {
+          txtValorOrigen.value = txtValorDestino.value;
+        }
+        if (txtValorOrigen.value.trim() !== "") {
+          ejecutarConversion();
+        } else {
+          marcarPendiente();
+        }
+      });
+
+      document.querySelectorAll(".btn-preset").forEach(btn => {
+        btn.addEventListener("click", () => {
+          txtValorOrigen.value = btn.dataset.valor;
+          cboUnidadOrigen.value = btn.dataset.unidad;
+          if (cboUnidadDestino.value === cboUnidadOrigen.value) {
+            cboUnidadDestino.value = "fahrenheit";
+          }
+          ejecutarConversion();
+        });
       });
     });
   </script>
